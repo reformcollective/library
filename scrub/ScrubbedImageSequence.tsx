@@ -48,6 +48,7 @@ export function ScrubbedImageSequence({
 	firstFrame = 1,
 	lastFrame,
 	ext = "avif",
+	alpha = false,
 	scrubFrom,
 	progressCurve,
 	priority,
@@ -76,6 +77,8 @@ export function ScrubbedImageSequence({
 	lastFrame: number
 	/** file extension without the dot. default "avif" */
 	ext?: string
+	/** frames have transparency: the canvas is cleared before each draw so earlier frames do not show through. default false */
+	alpha?: boolean
 	/** frame number shown at the top of the trigger. earlier frames are for `controlRef` to play. default `firstFrame` */
 	scrubFrom?: number
 	/** remaps scroll progress (0-1) to the share of frames shown (0-1) */
@@ -146,7 +149,7 @@ export function ScrubbedImageSequence({
 				{ length: frameCount },
 				() => null,
 			)
-			const ctx = el.getContext("2d", { alpha: false })
+			const ctx = el.getContext("2d", { alpha })
 			let sized = false
 			let loaded = 0
 			let ready = false
@@ -169,6 +172,7 @@ export function ScrubbedImageSequence({
 				const frame = nearestLoaded(index)
 				if (!frame || !ctx || frame === painted) return
 				painted = frame
+				if (alpha) ctx.clearRect(0, 0, el.width, el.height)
 				ctx.drawImage(frame, 0, 0, el.width, el.height)
 
 				if (!ready) {

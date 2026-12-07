@@ -55,7 +55,7 @@ There is no poster, reduced-motion or unsupported-browser fallback (needs WebCod
 
 ### ScrubbedImageSequence
 
-`basePath`, `digits` (default `4`), `firstFrame` (default `1`), `lastFrame`, `ext` (default `"avif"`). Frame `n` is `${basePath}${pad(n, digits)}.${ext}`.
+`basePath`, `digits` (default `4`), `firstFrame` (default `1`), `lastFrame`, `ext` (default `"avif"`), `alpha` (frames with transparency; the canvas is cleared before each draw, default `false`). Frame `n` is `${basePath}${pad(n, digits)}.${ext}`.
 
 Frames load in bisection order (first, last, midpoints, ...), so the whole clip is scrubbable coarsely after a few frames, and the nearest loaded frame is drawn until the exact one arrives (no cross-fade). Extra props: `priority: { to, step }` (load every `step`th frame up to `to` first, for a clip played from its start), `onPriorityLoaded`, `onProgress(loaded, total)`.
 
