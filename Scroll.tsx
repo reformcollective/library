@@ -16,12 +16,7 @@ export const refreshScrollLocks = () => {
 
 export { useLenis }
 
-/**
- * lock and unlock the scroller, without interfering with other tools that also lock the scroller
- *
- * you can can either lock the scrolling
- * or force to unlock scrolling (even if locks exist)
- */
+/** locks the scroller alongside other locks, or with "unlock" forces it on even while locks exist */
 export const createScrollLock = (type: "lock" | "unlock" = "lock") => {
 	const lockId = Symbol(`scroll-${type}`)
 
@@ -43,16 +38,7 @@ export const createScrollLock = (type: "lock" | "unlock" = "lock") => {
 	}
 }
 
-/**
- * lock and unlock the scroller, without interfering with other tools that also lock the scroller
- * plus some react state sugar for scroll locking to make it easier to use
- * locks are also automatically released on unmount
- *
- * you can can either lock the scrolling
- * or force to unlock scrolling (even if locks exist)
- *
- * you can also set the value via the second argument if you have external state
- */
+/** createScrollLock as react state, released on unmount; value drives it from external state */
 export const useScrollLock = (
 	type: "lock" | "unlock" = "lock",
 	value?: boolean,
@@ -134,7 +120,7 @@ ScrollTrigger.config({
 export const SmoothScrollStyle = (config: LenisOptions) => {
 	const [lenis, setLenis] = useState<Lenis | undefined>(undefined)
 
-	// we handle anchors, which conflicts with lenis
+	// anchor links are handled outside lenis, and its own anchor handling conflicts with that
 	if (config.anchors) throw new Error("don't configure lenis.anchors")
 
 	useEffect(() => {
@@ -153,8 +139,16 @@ export const SmoothScrollStyle = (config: LenisOptions) => {
 
 		let needsRefresh = false
 		let isMounted = true
+		let base = { width: window.innerWidth, height: window.innerHeight }
 
 		const onResize = () => {
+			// ignoreMobileResize's rule: the same width and under a quarter of the height is the address bar
+			const barOnly =
+				ScrollTrigger.isTouch === 1 &&
+				window.innerWidth === base.width &&
+				Math.abs(window.innerHeight - base.height) <= window.innerHeight * 0.25
+			if (barOnly) return
+			base = { width: window.innerWidth, height: window.innerHeight }
 			needsRefresh = true
 		}
 

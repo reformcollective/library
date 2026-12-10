@@ -179,7 +179,8 @@ export function ScrubbedVideo({
 			}
 		},
 		[src, alpha, priorityFrames, enabled, driver],
-		{ scope: canvas },
+		// a revert mid-page jumps the scroll to the top, and nothing here is a tween to revert
+		{ scope: canvas, updateBehavior: "kill" },
 	)
 
 	return (

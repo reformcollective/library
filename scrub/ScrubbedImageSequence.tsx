@@ -39,8 +39,9 @@ const bisectionOrder = (count: number) => {
 const pad = (n: number, digits: number) => String(n).padStart(digits, "0")
 
 /**
- * Frames are drawn as `HTMLImageElement`s rather than `ImageBitmap`s on purpose: bitmaps hold decoded pixels
- * (about 2 MB each at 1080p), which adds up to hundreds of MB on a long clip and kills iOS tabs.
+ * Frames are drawn as `HTMLImageElement`s rather than `ImageBitmap`s on purpose: bitmaps hold
+ * decoded pixels (about 2 MB each at 1080p), which adds up to hundreds of MB on a long clip and
+ * kills iOS tabs.
  */
 export function ScrubbedImageSequence({
 	basePath,
@@ -77,9 +78,15 @@ export function ScrubbedImageSequence({
 	lastFrame: number
 	/** file extension without the dot. default "avif" */
 	ext?: string
-	/** frames have transparency: the canvas is cleared before each draw so earlier frames do not show through. default false */
+	/**
+	 * frames have transparency: the canvas is cleared before each draw so earlier frames do not
+	 * show through. default false
+	 */
 	alpha?: boolean
-	/** frame number shown at the top of the trigger. earlier frames are for `controlRef` to play. default `firstFrame` */
+	/**
+	 * frame number shown at the top of the trigger. earlier frames are for `controlRef` to play.
+	 * default `firstFrame`
+	 */
 	scrubFrom?: number
 	/** remaps scroll progress (0-1) to the share of frames shown (0-1) */
 	progressCurve?: (progress: number) => number
@@ -259,7 +266,8 @@ export function ScrubbedImageSequence({
 			enabled,
 			driver,
 		],
-		{ scope: canvas },
+		// a revert mid-page jumps the scroll to the top, and nothing here is a tween to revert
+		{ scope: canvas, updateBehavior: "kill" },
 	)
 
 	return (
