@@ -30,16 +30,26 @@ declare global {
 		__reformHMREmitter: typeof emitter
 		__reformHMRCreateId: typeof createHMRMessageId
 		__reformHMRPatched?: boolean
+		__reformHMRUpdated?: boolean
+		__reformHMRTurbopack?: boolean
 	}
 }
 
 if (isBrowser) {
 	window.__reformHMREmitter = emitter
 	window.__reformHMRCreateId = createHMRMessageId
-	const previousOnBeforeRefresh = nextDispatcher.onBeforeRefresh
+	// webpack sends client-success before it applies the update, so only Turbopack is filtered
+	window.__reformHMRTurbopack = Boolean(process.env.TURBOPACK)
+	const previousOnBeforeRefresh = nextDispatcher.onBeforeRefresh.bind(nextDispatcher)
 	nextDispatcher.onBeforeRefresh = () => {
 		previousOnBeforeRefresh()
+		window.__reformHMRUpdated = true
 		emitter.dispatchEvent("beforeRefresh", createHMRMessageId())
+	}
+	const previousOnRefresh = nextDispatcher.onRefresh.bind(nextDispatcher)
+	nextDispatcher.onRefresh = () => {
+		previousOnRefresh()
+		window.__reformHMRUpdated = true
 	}
 }
 
@@ -55,7 +65,10 @@ const wsPatchScript = js`
 			ws.send = function(data) {
 				try {
 					const msg = JSON.parse(data);
-					if (msg.event === 'client-success') {
+					// Turbopack reports every compile, so a lazy chunk built on demand also succeeds
+					const changed = !window.__reformHMRTurbopack || window.__reformHMRUpdated;
+					if (msg.event === 'client-success' && changed) {
+						window.__reformHMRUpdated = false;
 						window.__reformHMREmitter.dispatchEvent('afterRefresh', window.__reformHMRCreateId());
 					}
 				} catch(e) {}
