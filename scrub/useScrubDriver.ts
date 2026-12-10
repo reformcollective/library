@@ -68,11 +68,7 @@ export const useScrubDriver = ({
 	const syncRef = useRef<(force: boolean) => void>(() => {})
 	const curveRef = useLatest(progressCurve)
 
-	/**
-	 * An ancestor's ref is attached after this component's layout effects, so `trigger.current` is
-	 * still null when useAnimation first runs. Reading it in a passive effect and rebuilding once set
-	 * covers that.
-	 */
+	// an ancestor's ref attaches after this hook's layout effects, so read it in a passive effect
 	const [triggerEl, setTriggerEl] = useState<HTMLElement | null>(null)
 	useEffect(() => {
 		setTriggerEl(trigger.current)
