@@ -45,7 +45,10 @@ export type ScrubDriver = {
 const clamp = (value: number, min: number, max: number) =>
 	Math.min(Math.max(value, min), max)
 
-/** The driver rebuilds on resize and option changes, but the attached target survives, so frames never reload. */
+/**
+ * The driver rebuilds on resize and option changes, but the attached target survives, so frames
+ * never reload.
+ */
 export const useScrubDriver = ({
 	trigger,
 	scope,
@@ -66,8 +69,9 @@ export const useScrubDriver = ({
 	const curveRef = useLatest(progressCurve)
 
 	/**
-	 * An ancestor's ref is attached after this component's layout effects, so `trigger.current` is still null
-	 * when useAnimation first runs. Reading it in a passive effect and rebuilding once set covers that.
+	 * An ancestor's ref is attached after this component's layout effects, so `trigger.current` is
+	 * still null when useAnimation first runs. Reading it in a passive effect and rebuilding once set
+	 * covers that.
 	 */
 	const [triggerEl, setTriggerEl] = useState<HTMLElement | null>(null)
 	useEffect(() => {
@@ -217,7 +221,8 @@ export const useScrubDriver = ({
 			scrubFromIndex,
 			controlRef,
 		],
-		{ scope, recreateOnResize: true },
+		// a revert mid-page jumps the scroll to the top; only a plain object is tweened here
+		{ scope, recreateOnResize: true, updateBehavior: "kill" },
 	)
 
 	const [handle] = useState<ScrubDriver>(() => ({
