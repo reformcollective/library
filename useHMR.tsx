@@ -31,15 +31,12 @@ declare global {
 		__reformHMRCreateId: typeof createHMRMessageId
 		__reformHMRPatched?: boolean
 		__reformHMRUpdated?: boolean
-		__reformHMRTurbopack?: boolean
 	}
 }
 
 if (isBrowser) {
 	window.__reformHMREmitter = emitter
 	window.__reformHMRCreateId = createHMRMessageId
-	// webpack sends client-success before it applies the update, so only Turbopack is filtered
-	window.__reformHMRTurbopack = Boolean(process.env.TURBOPACK)
 	const previousOnBeforeRefresh = nextDispatcher.onBeforeRefresh.bind(nextDispatcher)
 	nextDispatcher.onBeforeRefresh = () => {
 		previousOnBeforeRefresh()
@@ -55,18 +52,27 @@ if (isBrowser) {
 
 const HMRContext = createContext(false)
 
+// webpack sends client-success before it applies the update, so only Turbopack is filtered
+const filterBuilds = Boolean(process.env.TURBOPACK)
+
 const wsPatchScript = js`
 	if (!window.__reformHMRPatched) {
 		window.__reformHMRPatched = true;
 		const originalWebSocket = window.WebSocket;
 		window.WebSocket = function(...args) {
 			const ws = new originalWebSocket(...args);
+			ws.addEventListener('message', (event) => {
+				try {
+					// an update message can land after its own build ends; never let it carry over
+					if (JSON.parse(event.data).type === 'building') window.__reformHMRUpdated = false;
+				} catch(e) {}
+			});
 			const originalSend = ws.send.bind(ws);
 			ws.send = function(data) {
 				try {
 					const msg = JSON.parse(data);
 					// Turbopack reports every compile, so a lazy chunk built on demand also succeeds
-					const changed = !window.__reformHMRTurbopack || window.__reformHMRUpdated;
+					const changed = !${filterBuilds} || window.__reformHMRUpdated;
 					if (msg.event === 'client-success' && changed) {
 						window.__reformHMRUpdated = false;
 						window.__reformHMREmitter.dispatchEvent('afterRefresh', window.__reformHMRCreateId());
