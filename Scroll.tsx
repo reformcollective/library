@@ -142,7 +142,7 @@ export const SmoothScrollStyle = (config: LenisOptions) => {
 		let base = { width: window.innerWidth, height: window.innerHeight }
 
 		const onResize = () => {
-			// ignoreMobileResize's rule: a phone's address bar only nudges the height, so it never refreshes
+			// ignoreMobileResize's rule: the same width and under a quarter of the height is the address bar
 			const barOnly =
 				ScrollTrigger.isTouch === 1 &&
 				window.innerWidth === base.width &&
