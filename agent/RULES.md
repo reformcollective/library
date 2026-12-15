@@ -33,13 +33,24 @@ These rules are locked. Only a rule owner changes them, through a reviewed libra
 
 ## Comments
 
-Write a comment only when the code cannot say it: a non-obvious why, a browser bug workaround, where a magic number comes from. One line, two at most. Never write what the code does, how you got here, what changed, options you rejected, or notes to anyone. Never mention AI or Claude. JSDoc only on exported library functions: one sentence, plus params if not obvious.
+By default write no comment. Clear names and code are the explanation; a value that needs a source gets a name that says it (`FIGMA_TABLET_WIDTH`). A new comment is allowed only if it is one of these:
+
+- A browser bug workaround that names the browser.
+- A doc on a type or props field whose name does not say what it is, such as its unit.
+- A tool directive: `biome-ignore`, `@ts-expect-error`, `stylelint-disable`, `/* glsl */` and the like.
+- A link to a knowledge entry: `// knowledge: <entry-name>`.
+- JSDoc on an exported library function: one sentence, plus params if not obvious.
+
+One line, two at most. Never write why-notes, sources of numbers, what the code does, history, options you rejected, banners, commented-out code or notes to anyone. Never mention AI or Claude. `check:comments` rejects anything else in the editor hook, the pre-commit hook and CI.
 
 Good:
 
 ```ts
 // Safari reports 0 height until the video's metadata loads
-const TABLET = 768 // Figma "Tablet" frame width
+type Props = {
+	/** design px; shrinks below 1440 */
+	size: number
+}
 ```
 
 Bad:
@@ -47,6 +58,7 @@ Bad:
 ```ts
 // We use a ref here instead of state because state would trigger a re-render,
 // which previously caused the animation to restart. This ensures that...
+const TABLET = 768 // Figma "Tablet" frame width
 ```
 
 ## Checking your work

@@ -24,7 +24,8 @@ Check, in this order:
    - optional chaining, `??`, ternaries or template literals inside `try` blocks (React Compiler)
    - animation not following the `library/useAnimation` pattern
    - Figma values eyeballed instead of matched, when a Figma source was given
-   - any added comment that explains reasoning, history or what the code does, or mentions AI
+   - any added comment that is not a browser workaround naming the browser, a needed type or props field doc,
+     a tool directive, a `// knowledge:` link or JSDoc on an exported library function; or that mentions AI
    - any AI attribution in commit messages
 
 Report every finding you have, with no self-filtering by importance. Do not be conservative. Format each as:
