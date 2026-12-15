@@ -7,21 +7,23 @@ let raw = ""
 for await (const chunk of process.stdin) raw += chunk
 const input = JSON.parse(raw)
 
+const command = input.tool_input?.command ?? ""
 const isResearch =
-	input.tool_name !== "Bash" || /\bcurl\b/.test(input.tool_input?.command ?? "")
-const indexFile = path.join(root, "knowledge/INDEX.md")
-const entries = fs.existsSync(indexFile)
-	? fs
-			.readFileSync(indexFile, "utf8")
-			.split("\n")
-			.filter((line) => line.startsWith("- "))
-	: []
+	input.tool_name !== "Bash" || /(?:^|[;&|(]\s*)curl\b/.test(command)
+if (!isResearch || !input.session_id) process.exit(0)
+
 const marker = path.join(
 	os.tmpdir(),
 	`reform-${path.basename(root)}-knowledge-reminded-${input.session_id}`,
 )
+const indexFile = path.join(root, "knowledge/INDEX.md")
+if (fs.existsSync(marker) || !fs.existsSync(indexFile)) process.exit(0)
 
-if (isResearch && entries.length > 0 && !fs.existsSync(marker)) {
+const entries = fs
+	.readFileSync(indexFile, "utf8")
+	.split("\n")
+	.filter((line) => line.startsWith("- "))
+if (entries.length > 0) {
 	fs.writeFileSync(marker, "")
 	console.log(
 		JSON.stringify({

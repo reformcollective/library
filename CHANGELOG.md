@@ -7,7 +7,11 @@
 
 **Migration Advice**
 
-Nothing to do unless the project adds a `knowledge/` folder. Then register the hook under `PreToolUse` with the matcher `mcp__claude_ai_Figma__.*|WebSearch|WebFetch|Bash`.
+Nothing to do unless the project adds a `knowledge/` folder. Then, as in go.ai:
+
+- Copy go.ai's `scripts/knowledge.mjs`, add `"knowledge": "node scripts/knowledge.mjs"` to `package.json` and a `check-knowledge` step (`node scripts/knowledge.mjs check`) to `lint`.
+- In `.claude/settings.json`, put `Bash(pnpm knowledge *)`, `Bash(*knowledge.mjs*)` and `Bash(pnpm run knowledge*)` under `ask`, and `Edit(./knowledge/**)` under `deny`.
+- Register the hook under `PreToolUse` with the matcher `mcp__claude_ai_Figma__.*|WebSearch|WebFetch|Bash`.
 
 # 2026-11-10
 
