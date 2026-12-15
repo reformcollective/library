@@ -9,6 +9,7 @@ These rules are locked. Only a rule owner changes them, through a reviewed libra
 - After a library bump, read only the new entries: `git diff <old>..<new> -- library/CHANGELOG.md`.
 - This Next.js is newer than your training. Before Next.js work, read the relevant guide in `node_modules/next/dist/docs/` and heed deprecations.
 - Never read `docs/archive/`; it is out of date.
+- Knowledge: if the project has `knowledge/`, search it (start at `knowledge/INDEX.md`) before you research anything in Figma, an API, the web or the code; if an entry answers it, use it. Never edit `knowledge/`. Note a candidate entry in `STATE.local.md`; `knowledge/README.md` says how a person approves it.
 - Generated files (`sanity.types.ts`, `schema.json`, `pnpm-lock.yaml`): search them for the one name you need, never read them whole.
 
 ## Scope
@@ -94,4 +95,4 @@ const TABLET = 768 // Figma "Tablet" frame width
 ## Sessions
 
 - End every reply with the context line a hook gives you each turn (`Context: N% (...)`), exactly as given. If there is none, leave the line out. Never estimate it or write a placeholder.
-- At 40%, finish the step and rewrite `STATE.local.md` (state only, 25 lines max): the date and head commit; done this session; in progress; the next three things; waiting on someone. Then tell the developer it is time to clear.
+- At 40%, finish the step and rewrite `STATE.local.md` (state only, 25 lines max): the date and head commit; done this session; in progress; the next three things; waiting on someone; knowledge to discuss, one line each. Then go through the knowledge list with the developer and tell them it is time to clear.

@@ -1,3 +1,14 @@
+# 2026-12-15
+
+## Agent rules: project knowledge base
+
+- If a project has a `knowledge/` folder, agents search it before researching in Figma, an API, the web or the code, and never edit it. Candidates go in `STATE.local.md` and are reviewed with the developer before a clear.
+- New hook `agent/hooks/knowledge-reminder.mjs`: on the first Figma, web search, web fetch or `curl` call of a session, it shows the agent the lines of `knowledge/INDEX.md`. It stays silent when the project has no entries.
+
+**Migration Advice**
+
+Nothing to do unless the project adds a `knowledge/` folder. Then register the hook under `PreToolUse` with the matcher `mcp__claude_ai_Figma__.*|WebSearch|WebFetch|Bash`.
+
 # 2026-11-10
 
 ## `video` field: `options: { background: true }`
