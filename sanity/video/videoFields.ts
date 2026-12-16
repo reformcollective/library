@@ -1,6 +1,6 @@
 import type { VideoFeature } from "library/videos/capabilities"
 import {
-	LIMITATIONS,
+	CAPABILITIES,
 	SANITY_OPTION_FEATURES,
 	supports,
 } from "library/videos/capabilities"
@@ -9,7 +9,7 @@ import type { VideoProvider } from "library/videos/types"
 import { defineField } from "sanity"
 
 export const VIDEO_SOURCE_TYPES = [
-	{ title: "Upload or Select a File", value: "mux" },
+	{ title: "Mux (upload or select a file)", value: "mux" },
 	{ title: "YouTube", value: "youtube" },
 	{ title: "Vimeo", value: "vimeo" },
 	{ title: "Wistia", value: "wistia" },
@@ -20,20 +20,18 @@ export const VIDEO_SOURCE_TYPES = [
 	{ title: "Video URL", value: "url" },
 ]
 
-const PROVIDER_LABELS: Record<VideoProvider, string> = {
-	mux: "Uploaded file (Mux)",
-	file: "Video URL",
-	youtube: "YouTube",
-	vimeo: "Vimeo",
-	wistia: "Wistia",
-	twitch: "Twitch",
-	tiktok: "TikTok",
-	spotify: "Spotify",
-	cloudflare: "Cloudflare Stream",
+export const URL_HELP: Record<string, string> = {
+	url: "A link to an MP4 or HLS (.m3u8) file.",
+	youtube: "Paste the video's YouTube link.",
+	vimeo:
+		"Paste the video's Vimeo link. For an unlisted video, use the full link from Share.",
+	wistia: "Paste the video's Wistia link.",
+	twitch: "Paste the video's Twitch link.",
+	tiktok: "Paste the full TikTok link. Short links don't work.",
+	spotify: "Paste the Spotify link.",
+	cloudflare:
+		"Paste the full Cloudflare Stream link, starting with https://customer-.",
 }
-
-export const MUX_POSTER_WORKAROUND =
-	'If the automatic poster looks lighter than the video, upload a poster image, or re-encode the file to limited-range bt709 before uploading: ffmpeg -i in.mp4 -vf "scale=in_range=full:out_range=limited:out_color_matrix=bt709,format=yuv420p" -c:v libx264 -colorspace bt709 -color_primaries bt709 -color_trc bt709 -color_range tv out.mp4'
 
 interface VideoSourceValue {
 	sourceType?: string
@@ -44,19 +42,23 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 	return typeof value === "object" && value !== null
 }
 
+/** The saved source of a video value, or the one the site plays when none is saved. */
+export function sourceTypeOf(value: unknown) {
+	const source: VideoSourceValue = isRecord(value) ? value : {}
+	if (typeof source.sourceType === "string") return source.sourceType
+	return source.url ? "url" : "mux"
+}
+
 export function providerOf(value: unknown): VideoProvider | null {
 	if (value !== undefined && !isRecord(value)) return null
 	const source: VideoSourceValue = value ?? {}
-	const sourceType =
-		typeof source.sourceType === "string" ? source.sourceType : "mux"
+	const sourceType = sourceTypeOf(source)
 	if (sourceType === "mux") return "mux"
 	if (sourceType === "url") {
 		const url = typeof source.url === "string" ? source.url : ""
 		return parseVideoUrl(url)?.provider ?? "file"
 	}
-	const provider = Object.keys(PROVIDER_LABELS).find(
-		(key) => key === sourceType,
-	)
+	const provider = Object.keys(CAPABILITIES).find((key) => key === sourceType)
 	return provider ? (provider as VideoProvider) : null
 }
 
@@ -72,27 +74,6 @@ function optionHidden(option: string) {
 	}
 }
 
-function limitsFor(providers: VideoProvider[]) {
-	return providers
-		.map(
-			(provider) =>
-				`${PROVIDER_LABELS[provider]}: ${LIMITATIONS[provider].join(" ")}`,
-		)
-		.join(" ")
-}
-
-const ALL_PROVIDERS = Object.keys(PROVIDER_LABELS) as VideoProvider[]
-
-const MUX_LIMITS = limitsFor(["mux"])
-const FILE_LIMITS = limitsFor(["file"])
-
-export const MUX_DESCRIPTION = `${MUX_LIMITS} ${MUX_POSTER_WORKAROUND}`
-
-function sourceTypeOf(parent: unknown) {
-	if (!isRecord(parent)) return undefined
-	return typeof parent.sourceType === "string" ? parent.sourceType : undefined
-}
-
 function startTimeOf(parent: unknown) {
 	if (!isRecord(parent)) return undefined
 	if (featureSupport(parent, "startTime") === "no") return undefined
@@ -104,7 +85,6 @@ export const videoSourceFields = [
 		name: "sourceType",
 		type: "string",
 		title: "Source",
-		description: limitsFor(ALL_PROVIDERS),
 		options: { list: VIDEO_SOURCE_TYPES },
 		initialValue: "mux",
 	}),
@@ -112,15 +92,11 @@ export const videoSourceFields = [
 		name: "url",
 		type: "url",
 		title: "Video URL",
-		description: `Paste the full address. For Video URL you can paste a file URL, an HLS (.m3u8) URL or a provider URL. DASH (.mpd) is not supported. ${FILE_LIMITS}`,
-		hidden: ({ parent }) => {
-			const sourceType = sourceTypeOf(parent)
-			return !sourceType || sourceType === "mux"
-		},
+		hidden: ({ parent }) => sourceTypeOf(parent) === "mux",
 		validation: (rule) =>
 			rule.custom((value, context) => {
 				const sourceType = sourceTypeOf(context.parent)
-				if (!sourceType || sourceType === "mux") return true
+				if (sourceType === "mux") return true
 				if (!value) return sourceType === "url" ? true : "URL is required"
 				if (/\.mpd(?:[?#]|$)/i.test(value))
 					return "DASH (.mpd) is not supported. Use an MP4 or HLS (.m3u8) URL."
@@ -140,7 +116,7 @@ export const videoSourceFields = [
 		name: "muxVideo",
 		type: "mux.video",
 		title: "Mux Video",
-		description: MUX_DESCRIPTION,
+		options: { collapsible: false },
 		hidden: ({ parent }) => sourceTypeOf(parent) !== "mux",
 	}),
 ]
@@ -165,7 +141,7 @@ export const videoOptionFields = [
 		type: "string",
 		title: "Playback mode",
 		description:
-			"Click shows a poster and plays on click. Autoplay starts muted when it scrolls into view. Background loops muted with no controls. YouTube background mode works but is discouraged by YouTube's rules.",
+			"Click shows a poster and plays on click. Autoplay starts muted when it scrolls into view. Background loops muted with no controls.",
 		options: {
 			list: [
 				{ title: "Play on click", value: "click" },
@@ -194,7 +170,6 @@ export const videoOptionFields = [
 		name: "loop",
 		type: "boolean",
 		title: "Loop",
-		description: `Not available for Twitch or Spotify. ${limitsFor(["tiktok"])}`,
 		hidden: optionHidden("loop"),
 	}),
 	defineField({
@@ -208,7 +183,7 @@ export const videoOptionFields = [
 		name: "controls",
 		type: "string",
 		title: "Controls",
-		description: `Site controls, the provider's own controls, or none. ${limitsFor(["vimeo"])}`,
+		description: "Site controls, the provider's own controls, or none.",
 		options: {
 			list: [
 				{ title: "Site controls", value: "ours" },
