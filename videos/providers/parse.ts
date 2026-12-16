@@ -258,7 +258,7 @@ export function resolveSource(
 
 	if (!video) return null
 	const sourceType = video.sourceType
-	if (sourceType === "mux") {
+	if (sourceType === "mux" || (!sourceType && !video.url)) {
 		const muxId = video.muxVideo?.data?.playbackId
 		return muxId ? { provider: "mux", playbackId: muxId } : null
 	}

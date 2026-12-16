@@ -333,8 +333,8 @@ export const video = defineType({
 		universalImage({
 			name: "posterImage",
 			title: "Poster Image",
-			description:
-				"Optional. An uploaded poster wins over the automatic one for every source. Recommended for hero videos from Mux.",
+			description: "Optional. Shows until the video plays.",
+			options: { collapsible: false },
 			withAlt: false,
 		}),
 		...videoOptionFields,

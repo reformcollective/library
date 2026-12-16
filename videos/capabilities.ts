@@ -91,7 +91,7 @@ export const CAPABILITIES = Object.fromEntries(
 	]),
 ) as Record<VideoProvider, Record<VideoFeature, Support>>
 
-/** Plain-language limits per source. Feeds Sanity field descriptions, upload instructions and JSDoc. */
+/** Plain-language limits per source. */
 export const LIMITATIONS: Record<VideoProvider, string[]> = {
 	mux: [
 		"The automatic poster from Mux can look lighter than the video for assets without color tags. Upload a poster, or re-encode to limited-range bt709 before uploading.",

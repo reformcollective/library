@@ -80,13 +80,14 @@ export function PosterPanel({
 
 	useEffect(() => {
 		if (key === lastKey.current) return
-		lastKey.current = key
-		if (!canLookup || !key) {
+		if (hasUpload || !canLookup || !key) {
+			lastKey.current = ""
 			clearThumbnail()
 			return
 		}
+		lastKey.current = key
 		void refresh()
-	}, [canLookup, key])
+	}, [canLookup, hasUpload, key])
 
 	const saveCopy = async () => {
 		if (!target || !thumbnail) return
@@ -117,8 +118,9 @@ export function PosterPanel({
 	}
 
 	const isMux = provider === "mux"
-	const showHeroWarning = isMux && isHero && !hasUpload
-	const showSoftHint = isMux && !isHero && !hasUpload
+	const needsPoster = isMux && Boolean(value.muxVideo?.asset) && !hasUpload
+	const showHeroWarning = needsPoster && isHero
+	const showSoftHint = needsPoster && !isHero
 	const terms = provider ? TERMS[provider] : undefined
 	const previewHeight =
 		thumbnail?.width && thumbnail.height
@@ -132,9 +134,8 @@ export function PosterPanel({
 			{showHeroWarning ? (
 				<Card padding={3} radius={2} tone="caution" border>
 					<Text size={1}>
-						This is a hero video with no uploaded poster. The automatic poster
-						from Mux may differ in brightness from the video. Upload a poster
-						for the best result.
+						No poster image yet. The automatic one from Mux can look lighter
+						than the video, so upload one for the best result.
 					</Text>
 				</Card>
 			) : null}
@@ -143,11 +144,11 @@ export function PosterPanel({
 					Without a poster the video's own first frame is shown.
 				</Text>
 			) : null}
-			{canLookup ? (
+			{canLookup && !hasUpload ? (
 				<Card padding={3} radius={2} border>
 					<Stack space={3}>
 						<Text size={1} weight="semibold">
-							{hasUpload ? "Uploaded poster (override)" : "Automatic poster"}
+							Automatic poster
 						</Text>
 						{thumbnail ? (
 							<img

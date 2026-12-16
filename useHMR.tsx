@@ -37,7 +37,8 @@ declare global {
 if (isBrowser) {
 	window.__reformHMREmitter = emitter
 	window.__reformHMRCreateId = createHMRMessageId
-	const previousOnBeforeRefresh = nextDispatcher.onBeforeRefresh.bind(nextDispatcher)
+	const previousOnBeforeRefresh =
+		nextDispatcher.onBeforeRefresh.bind(nextDispatcher)
 	nextDispatcher.onBeforeRefresh = () => {
 		previousOnBeforeRefresh()
 		window.__reformHMRUpdated = true
