@@ -21,7 +21,7 @@ export const VIDEO_SOURCE_TYPES = [
 ]
 
 export const URL_HELP: Record<string, string> = {
-	url: "A link to an MP4 or HLS (.m3u8) file.",
+	url: "MP4, HLS (.m3u8), YouTube, Vimeo, Wistia, Cloudflare Stream or TikTok link.",
 	youtube: "Paste the video's YouTube link.",
 	vimeo:
 		"Paste the video's Vimeo link. For an unlisted video, use the full link from Share.",

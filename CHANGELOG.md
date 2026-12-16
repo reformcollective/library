@@ -7,6 +7,7 @@
 - Fields with `options: { background: true }` offer only Mux and Video URL. A field already saved with another source keeps showing it.
 - A field with no saved source counts as Video URL if it has a URL, and as Mux if not, in the Studio and in `UniversalVideo`. Before, the Studio hid both inputs, and a Mux video with no source did not play.
 - The poster notes for Mux show only once a video is picked.
+- The automatic poster box is hidden, and no thumbnail is looked up, while a poster image is uploaded.
 - `MUX_POSTER_WORKAROUND` and `MUX_DESCRIPTION` are gone from `library/sanity/video/videoFields.ts`. If a Mux poster looks lighter than its video, upload a poster, or re-encode the file before uploading: `ffmpeg -i in.mp4 -vf "scale=in_range=full:out_range=limited:out_color_matrix=bt709,format=yuv420p" -c:v libx264 -colorspace bt709 -color_primaries bt709 -color_trc bt709 -color_range tv out.mp4`
 
 **Migration Advice**
